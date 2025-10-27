@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TO-DO-LIST</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+
+  <body>
+    <h1>TO-DO-LIST</h1>
+    <br />
+    <form>
+      <div>
+        <input type="text" id="inputvalue" />
+        <button type="button" class="btn">Add Todo</button>
+      </div>
+      <section class="todo-list-element"></section>
+    </form>
+
+    <script>
+      const mainlist = document.querySelector(".todo-list-element");
+      const inputvalue = document.getElementById("inputvalue");
+
+      const datafromlocal = () => {
+        return JSON.parse(localStorage.getItem("mytodolist")) || [];
+      };
+
+      let localtodolish = datafromlocal();
+
+      const dynamicelement = (cruntelemt) => {
+        const divelement = document.createElement("div");
+        divelement.classList.add("main-todo-list");
+
+        divelement.innerHTML = `
+    <li>${cruntelemt}</li> 
+    <button class="dellbtn">Delete</button>
+  `;
+
+        const delBtn = divelement.querySelector(".dellbtn");
+        delBtn.addEventListener("click", () => {
+          localtodolish = localtodolish.filter((item) => item !== cruntelemt);
+
+          localStorage.setItem("mytodolist", JSON.stringify(localtodolish));
+
+          divelement.remove();
+        });
+
+        mainlist.append(divelement);
+      };
+
+      const addtodolist = (e) => {
+        e.preventDefault();
+        const todolishvalue = inputvalue.value.trim();
+
+        if (todolishvalue === "") return;
+
+        localtodolish.push(todolishvalue);
+        localtodolish = [...new Set(localtodolish)];
+        localStorage.setItem("mytodolist", JSON.stringify(localtodolish));
+
+        dynamicelement(todolishvalue);
+        inputvalue.value = "";
+      };
+
+      const showtodolish = () => {
+        localtodolish.forEach((cruntelemt) => {
+          dynamicelement(cruntelemt);
+        });
+      };
+      showtodolish();
+
+      document.querySelector(".btn").addEventListener("click", addtodolist);
+    </script>
+  </body>
+</html>
